@@ -1,0 +1,27 @@
+# Normalize text files and use LF line endings (good for Linux/macOS; fine on Windows with modern tools)
+* text=auto eol=lf
+
+# Common text formats
+*.sh    text eol=lf
+*.py    text eol=lf
+*.md    text eol=lf
+*.txt   text eol=lf
+*.yaml  text eol=lf
+*.yml   text eol=lf
+*.json  text eol=lf
+*.ipynb text eol=lf
+*.csv   text eol=lf
+*.tsv   text eol=lf
+
+# Treat these as binary (no end-of-line conversions)
+*.png   binary
+*.jpg   binary
+*.jpeg  binary
+*.gif   binary
+*.bin   binary
+*.pt    binary
+*.pth   binary
+*.tar.gz binary
+*.zip   binary
+*.xz    binary
+*.bz2   binary
