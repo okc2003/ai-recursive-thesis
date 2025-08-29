@@ -1,0 +1,22 @@
+# Python / venv
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+
+# Build & caches
+dist/
+build/
+*.egg-info/
+*.pytest_cache/
+
+# Data & models (not committed)
+data/
+models/
+
+# Logs & backups
+logs/
+backups/
+
+# OS cruft
+.DS_Store
+Thumbs.db
