@@ -1,0 +1,26 @@
+# Base model id you downloaded (TinyLlama is fast to test)
+model_id: TinyLlama/TinyLlama-1.1B-Chat-v1.0
+
+# Path to your training text file (one example per line or paragraphs)
+data_file: data/finetune_corpus.txt
+
+# Output directory for LoRA adapters
+output_dir: outputs/lora-run-001
+
+# Training params
+max_steps: 100
+per_device_train_batch_size: 1
+gradient_accumulation_steps: 8
+learning_rate: 2e-4
+warmup_ratio: 0.03
+
+# LoRA hyperparams
+lora:
+  r: 16
+  alpha: 32
+  dropout: 0.05
+  # Good defaults for Llama-family models; fine for TinyLlama, too
+  target_modules: ["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]
+
+# Use 4-bit QLoRA to save VRAM? (true/false)
+qlora: true

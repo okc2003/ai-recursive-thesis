@@ -1,0 +1,20 @@
+# Core stack (we'll lock exact versions with pip-tools)
+transformers
+accelerate
+datasets
+peft
+bitsandbytes
+sentencepiece
+huggingface_hub
+trl
+evaluate
+scikit-learn
+numpy
+pandas
+tqdm
+pyyaml
+pytest
+
+# IMPORTANT:
+# We intentionally do NOT pin/install torch here because it depends on your CUDA.
+# We’ll add a separate step to install the correct PyTorch wheel for your GPU later.
