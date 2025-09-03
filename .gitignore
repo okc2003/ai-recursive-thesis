@@ -39,3 +39,13 @@ checkpoints/
 .venv/
 __pycache__/
 .ipynb_checkpoints/
+.venv/
+__pycache__/
+.ipynb_checkpoints/
+outputs/
+runs/
+data/raw/
+data/processed/
+*.pt
+*.pth
+*.safetensors
