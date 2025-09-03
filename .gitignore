@@ -20,3 +20,22 @@ backups/
 # OS cruft
 .DS_Store
 Thumbs.db
+.venv/
+models/
+data/raw/
+data/processed/
+*.pt
+*.pth
+*.safetensors
+outputs/**/checkpoints/
+__pycache__/
+.ipynb_checkpoints/
+outputs/
+runs/
+checkpoints/
+*.pt
+*.pth
+*.safetensors
+.venv/
+__pycache__/
+.ipynb_checkpoints/

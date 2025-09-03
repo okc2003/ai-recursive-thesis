@@ -12,7 +12,7 @@ from transformers import (
     AutoTokenizer, AutoModelForCausalLM, BitsAndBytesConfig,
     Trainer, TrainingArguments, set_seed
 )
-from peft import LoraConfig, get_peft_model
+from peft import LoraConfig, get_peft_model, prepare_model_for_kbit_training
 
 def sanitize(mid: str) -> str:
     return re.sub(r"[/:]", "_", mid)
@@ -128,14 +128,32 @@ def main():
             load_in_4bit=True, bnb_4bit_quant_type="nf4",
             bnb_4bit_compute_dtype=torch.bfloat16 if torch.cuda.is_available() else torch.float32
         )
-
-    model = AutoModelForCausalLM.from_pretrained(
-        local_dir,
-        device_map="auto",
-        torch_dtype=torch.bfloat16 if args.bf16 and torch.cuda.is_available() else None,
-        quantization_config=quant_cfg,
-    )
+        model = AutoModelForCausalLM.from_pretrained(
+            local_dir,
+            device_map="auto",
+            dtype=torch.bfloat16 if args.bf16 and torch.cuda.is_available() else None,
+            quantization_config=quant_cfg,
+       )
     model.config.use_cache = False
+
+    # ✨ NEW: prepare for k-bit training when using 4-bit
+    if args.load_4bit:
+        # also enables gradient checkpointing via the helper if you pass the flag
+        model = prepare_model_for_kbit_training(model, use_gradient_checkpointing=True)
+    else:
+        # for full precision path, keep your previous checkpointing enable
+        if hasattr(model, "gradient_checkpointing_enable"):
+            model.gradient_checkpointing_enable()
+
+    # LoRA target modules (your list is fine)
+    target_modules = ["q_proj","k_proj","v_proj","o_proj","gate_proj","up_proj","down_proj"]
+    lcfg = LoraConfig(
+        r=args.lora_r, lora_alpha=args.lora_alpha, lora_dropout=args.lora_dropout,
+        bias="none", task_type="CAUSAL_LM", target_modules=target_modules
+    )
+    model = get_peft_model(model, lcfg)
+    model.print_trainable_parameters()
+
     if hasattr(model, "gradient_checkpointing_enable"):
         model.gradient_checkpointing_enable()
 
@@ -163,7 +181,7 @@ def main():
         warmup_ratio=args.warmup_ratio,
         logging_steps=20,
         save_strategy="epoch",
-        evaluation_strategy="epoch",
+        eval_strategy="epoch",
         lr_scheduler_type="cosine",
         bf16=args.bf16,
         fp16=args.fp16 and not args.bf16,
